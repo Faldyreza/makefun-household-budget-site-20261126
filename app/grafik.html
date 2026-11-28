@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grafik &amp; Target — RUMAH TANGGA</title>
+<meta name="description" content="Grafik pengeluaran per kategori, tren 6 bulan, dan progres target dana darurat keluarga contoh.">
+<link rel="stylesheet" href="style.css">
+<script src="data.js" defer></script>
+<script src="charts.js" defer></script>
+<script src="site.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">RUMAH<span>TANGGA</span></a>
+    <span class="tagline">Anggaran rumah tangga, akhirnya seimbang.</span>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">☰ Menu</button>
+  </div>
+  <nav class="main-nav" id="nav" aria-label="Navigasi utama">
+    <a href="index.html">Dashboard</a>
+    <a href="perencana.html">Perencana 50/30/20</a>
+    <a href="pelacak.html">Pelacak Pengeluaran</a>
+    <a href="grafik.html" class="active">Grafik &amp; Target</a>
+    <a href="panduan.html">Panduan</a>
+    <a href="metode.html">Metode</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Grafik &amp; Target</h1>
+    <p>Gambar lebih cepat dibaca daripada tabel. Di bawah ini: pengeluaran November per kategori,
+    tren enam bulan terakhir, dan progres dana darurat. Semua digambar dari data contoh yang sama
+    dengan halaman lain — ubah angkanya di Pelacak, grafik di sini ikut berubah.</p>
+  </section>
+
+  <section class="card">
+    <h2>Pengeluaran November 2026 per kategori <span class="muted">(1–21 Nov, total Rp4.154.000)</span></h2>
+    <canvas class="chart" id="bars" width="900" height="280" role="img"
+      aria-label="Diagram batang pengeluaran per kategori, terbesar sewa rumah Rp1.500.000"></canvas>
+    <div class="legend">
+      <span><i class="dot-green"></i>Kebutuhan (Rp3.580.000)</span>
+      <span><i class="dot-terra"></i>Keinginan (Rp574.000)</span>
+    </div>
+    <p class="muted">Sewa rumah mendominasi karena dibayar penuh di awal bulan. Dapur Rp605.000 adalah
+    dua kali belanja pasar (Rp285.000 + Rp320.000).</p>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <h2>Tren 6 bulan: pengeluaran vs tabungan</h2>
+    <canvas class="chart" id="trend" width="900" height="280" role="img"
+      aria-label="Grafik garis enam bulan: pengeluaran sekitar Rp6 juta dan tabungan sekitar Rp1,6 juta per bulan"></canvas>
+    <div class="legend">
+      <span><i class="dot-green"></i>Pengeluaran</span>
+      <span><i class="dot-gold"></i>Tabungan</span>
+    </div>
+    <p class="muted">Penghasilan contoh tetap Rp8.000.000 setiap bulan, jadi pengeluaran + tabungan
+    selalu Rp8.000.000. Total tabungan Juni–November: <strong id="trend-total">Rp10.010.000</strong>.
+    November bertanda * karena masih proyeksi akhir bulan.</p>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <h2>Target tabungan: dana darurat</h2>
+    <p>Target contoh: <strong>Rp24.000.000</strong> — tiga bulan penghasilan (3 × Rp8.000.000).
+    Sudah terkumpul <strong>Rp9.600.000 (40%)</strong>.</p>
+    <div class="bar-track" role="img" aria-label="Dana darurat 40 persen tercapai">
+      <div class="bar-fill gold" id="goal-bar" style="width:40%"></div>
+    </div>
+    <p id="goal-line"><strong>40%</strong> — sisa Rp14.400.000, sekitar 18 bulan lagi dengan Rp800.000/bulan.</p>
+    <div class="form-row">
+      <div>
+        <label for="goal-target">Ubah target (Rp)</label>
+        <input type="number" id="goal-target" min="0" step="100000" value="24000000">
+      </div>
+      <div>
+        <label for="goal-saved">Sudah terkumpul (Rp)</label>
+        <input type="number" id="goal-saved" min="0" step="100000" value="9600000">
+      </div>
+    </div>
+    <p style="margin-top:12px">
+      <button type="button" id="goal-reset" class="secondary">Kembalikan ke contoh</button>
+    </p>
+    <p class="muted">Atur targetmu sendiri: dana darurat ideal adalah 3–6 bulan pengeluaran.
+    Untuk keluarga contoh ini, 3 bulan pengeluaran ≈ Rp18.000.000–Rp19.000.000; target
+    Rp24.000.000 memakai patokan penghasilan, yang lebih konservatif.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p><strong>RUMAH TANGGA</strong> — situs anggaran rumah tangga statis, bekerja tanpa internet.
+  Semua angka adalah <em>contoh</em> untuk ilustrasi.</p>
+  <p><a href="panduan.html">Panduan dana darurat →</a> ·
+  <a href="metode.html">Bagaimana angka contoh ini dibuat</a></p>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var cats = RT.byCategory(RT.data.expenses);
+  var needsCats = ['Sewa', 'Dapur', 'Tagihan', 'Transport', 'Pendidikan', 'Kesehatan'];
+  var order = Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; });
+  RTCharts.drawBars(document.getElementById('bars'), order.map(function (k) {
+    return { label: k, value: cats[k], color: needsCats.indexOf(k) >= 0 ? '#2e7d52' : '#c96f3b' };
+  }));
+  var months = RT.data.trend.map(function (m) { return m.month; });
+  RTCharts.drawTrend(document.getElementById('trend'), months,
+    RT.data.trend.map(function (m) { return m.spending; }),
+    RT.data.trend.map(function (m) { return m.saving; }));
+  var totalSave = 0;
+  RT.data.trend.forEach(function (m) { totalSave += m.saving; });
+  document.getElementById('trend-total').textContent = RT.rp(totalSave);
+
+  function renderGoal() {
+    var target = parseInt(document.getElementById('goal-target').value, 10) || 0;
+    var saved = parseInt(document.getElementById('goal-saved').value, 10) || 0;
+    if (saved > target) saved = target;
+    var pct = target > 0 ? Math.round((saved / target) * 100) : 0;
+    document.getElementById('goal-bar').style.width = pct + '%';
+    var rest = target - saved;
+    var monthsLeft = rest > 0 ? Math.ceil(rest / 800000) : 0;
+    document.getElementById('goal-line').innerHTML =
+      '<strong>' + pct + '%</strong> — terkumpul ' + RT.rp(saved) + ' dari ' + RT.rp(target) +
+      (rest > 0
+        ? '. Sisa ' + RT.rp(rest) + ', sekitar ' + monthsLeft + ' bulan lagi dengan Rp800.000/bulan.'
+        : '. Target tercapai — selamat!');
+  }
+  document.getElementById('goal-target').addEventListener('input', renderGoal);
+  document.getElementById('goal-saved').addEventListener('input', renderGoal);
+  document.getElementById('goal-reset').addEventListener('click', function () {
+    document.getElementById('goal-target').value = RT.data.goal.target;
+    document.getElementById('goal-saved').value = RT.data.goal.saved;
+    renderGoal();
+  });
+  renderGoal();
+});
+</script>
+</body>
+</html>

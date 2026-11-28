@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perencana 50/30/20 — RUMAH TANGGA</title>
+<meta name="description" content="Perencana anggaran 50/30/20 interaktif: geser pembagian kebutuhan, keinginan, dan tabungan, lihat hitungannya dalam rupiah.">
+<link rel="stylesheet" href="style.css">
+<script src="data.js" defer></script>
+<script src="site.js" defer></script>
+<script src="planner.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">RUMAH<span>TANGGA</span></a>
+    <span class="tagline">Anggaran rumah tangga, akhirnya seimbang.</span>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">☰ Menu</button>
+  </div>
+  <nav class="main-nav" id="nav" aria-label="Navigasi utama">
+    <a href="index.html">Dashboard</a>
+    <a href="perencana.html" class="active">Perencana 50/30/20</a>
+    <a href="pelacak.html">Pelacak Pengeluaran</a>
+    <a href="grafik.html">Grafik &amp; Target</a>
+    <a href="panduan.html">Panduan</a>
+    <a href="metode.html">Metode</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Perencana 50/30/20</h1>
+    <p>Aturan klasiknya sederhana: <strong>50% untuk kebutuhan, 30% untuk keinginan, 20% untuk tabungan.</strong>
+    Geser pembagiannya di bawah ini dan lihat hitungannya berubah langsung dalam rupiah.
+    Angka awalnya contoh keluarga berpenghasilan Rp8.000.000/bulan — ganti dengan penghasilanmu.</p>
+    <p>
+      <span class="chip">Kebutuhan = sewa, makan, listrik, transport</span>
+      <span class="chip">Keinginan = makan di luar, hiburan, liburan</span>
+      <span class="chip">Tabungan = dana darurat, investasi</span>
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>1. Penghasilanmu</h2>
+    <label for="income">Penghasilan per bulan (Rp)</label>
+    <input type="number" id="income" min="0" step="50000" value="8000000">
+    <p class="muted">Contoh memakai Rp8.000.000. Ketik angkamu sendiri — semua tabel di bawah ikut berubah.</p>
+
+    <h2 style="margin-top:20px">2. Bagi menjadi tiga</h2>
+    <div class="slider-row">
+      <label for="needs-pct">Kebutuhan</label>
+      <input type="range" id="needs-pct" min="0" max="100" step="1" value="50">
+      <output id="needs-pct-out" for="needs-pct">50%</output>
+    </div>
+    <div class="slider-row">
+      <label for="wants-pct">Keinginan</label>
+      <input type="range" id="wants-pct" min="0" max="100" step="1" value="30">
+      <output id="wants-pct-out" for="wants-pct">30%</output>
+    </div>
+    <div class="slider-row">
+      <label>Tabungan (sisa)</label>
+      <div class="bar-track" style="margin:0"><div class="bar-fill gold" id="save-bar" style="width:20%"></div></div>
+      <output id="save-pct-out">20%</output>
+    </div>
+    <p class="muted">Tabungan selalu dihitung sebagai sisa (100% − kebutuhan − keinginan), jadi
+    ketiganya selalu berjumlah 100%.</p>
+    <div class="filter-row">
+      <span class="muted">Pakai pola siap jadi:</span>
+      <button type="button" class="preset on" data-preset="50,30">50 / 30 / 20</button>
+      <button type="button" class="preset" data-preset="60,25">60 / 25 / 15</button>
+      <button type="button" class="preset" data-preset="70,20">70 / 20 / 10</button>
+      <button type="button" class="secondary" id="reset-btn">Kembalikan ke contoh</button>
+    </div>
+
+    <div class="formula" id="formula-needs">50% × Rp8.000.000 = <b>Rp4.000.000</b> untuk kebutuhan</div>
+    <div class="formula" id="formula-wants">30% × Rp8.000.000 = <b>Rp2.400.000</b> untuk keinginan</div>
+    <div class="formula" id="formula-save">20% × Rp8.000.000 = <b>Rp1.600.000</b> untuk tabungan</div>
+    <p class="muted" id="check-line">Jumlah ketiganya: Rp8.000.000 = penghasilan. ✓</p>
+  </section>
+
+  <section class="grid grid-3" style="margin-top:16px">
+    <div class="card cat-needs">
+      <h2>Kebutuhan <span class="muted" id="needs-head">Rp4.000.000</span></h2>
+      <table id="tbl-needs"><thead><tr><th>Pos</th><th class="num">Jumlah</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="card cat-wants">
+      <h2>Keinginan <span class="muted" id="wants-head">Rp2.400.000</span></h2>
+      <table id="tbl-wants"><thead><tr><th>Pos</th><th class="num">Jumlah</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="card cat-save">
+      <h2>Tabungan <span class="muted" id="save-head">Rp1.600.000</span></h2>
+      <table id="tbl-save"><thead><tr><th>Pos</th><th class="num">Jumlah</th></tr></thead><tbody></tbody></table>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <h2>Catatan cara pakai</h2>
+    <p>Bayar tabungan dulu di awal bulan, baru belanja — itu yang membuat 20% benar-benar
+    tersimpan, bukan sekadar sisa. Kalau kebutuhanmu di atas 50%, jangan potong tabungan sampai
+    nol: turunkan dulu keinginan, lalu cari pos kebutuhan yang bisa dinegosiasi
+    (misalnya pindah paket internet atau masak lebih sering).</p>
+    <p class="muted">Rincian pos di atas mengikuti contoh keluarga di data.js dan diskalakan
+    sebanding saat persentasenya diubah, sehingga jumlah tiap kelompok selalu sama dengan
+    hitungan rumusnya.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p><strong>RUMAH TANGGA</strong> — situs anggaran rumah tangga statis, bekerja tanpa internet.
+  Semua angka adalah <em>contoh</em> untuk ilustrasi.</p>
+  <p><a href="metode.html">Bagaimana angka contoh ini dibuat</a> ·
+  <a href="pelacak.html">Lacak pengeluaranmu →</a></p>
+</footer>
+</body>
+</html>

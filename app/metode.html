@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metode — RUMAH TANGGA</title>
+<meta name="description" content="Metode 50/30/20, asal-usulnya, dan bagaimana angka contoh keluarga di situs ini dibuat agar konsisten.">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">RUMAH<span>TANGGA</span></a>
+    <span class="tagline">Anggaran rumah tangga, akhirnya seimbang.</span>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">☰ Menu</button>
+  </div>
+  <nav class="main-nav" id="nav" aria-label="Navigasi utama">
+    <a href="index.html">Dashboard</a>
+    <a href="perencana.html">Perencana 50/30/20</a>
+    <a href="pelacak.html">Pelacak Pengeluaran</a>
+    <a href="grafik.html">Grafik &amp; Target</a>
+    <a href="panduan.html">Panduan</a>
+    <a href="metode.html" class="active">Metode</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Metode: 50/30/20</h1>
+    <p>Bagi penghasilan setelah pajak menjadi tiga: <strong>50% kebutuhan, 30% keinginan,
+    20% tabungan</strong>. Aturan ini dipopulerkan oleh buku <em>All Your Worth</em>
+    karya Elizabeth Warren dan Amelia Warren Tyagi (2005). Angka 50/30/20 adalah patokan awal,
+    bukan hukum — keluarga dengan sewa mahal mungkin butuh 60% untuk kebutuhan, dan itu wajar;
+    yang penting ketiganya dijumlahkan dan diawasi.</p>
+  </section>
+
+  <section class="grid grid-2">
+    <div class="card">
+      <h2>Apa masuk ke mana?</h2>
+      <table>
+        <thead><tr><th>Kelompok</th><th>Isinya</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Kebutuhan (50%)</strong></td><td>Sewa, listrik, air, internet, belanja dapur, transport, kesehatan, pendidikan.</td></tr>
+          <tr><td><strong>Keinginan (30%)</strong></td><td>Makan di luar, hiburan, langganan, pakaian, liburan, hobi.</td></tr>
+          <tr><td><strong>Tabungan (20%)</strong></td><td>Dana darurat, investasi, tabungan pendidikan, pelunasan utang.</td></tr>
+        </tbody>
+      </table>
+      <p class="muted">Uji cepat: kalau tidak dibayar, apakah hidup terganggu minggu ini?
+      Kalau ya, itu kebutuhan. Kalau tidak, itu keinginan.</p>
+    </div>
+    <div class="card">
+      <h2>Bagaimana angka contoh dibuat</h2>
+      <p>Semua angka di situs ini adalah <strong>contoh</strong> satu keluarga fiktif —
+      Keluarga Budi &amp; Sari, 4 orang, Jakarta, penghasilan Rp8.000.000/bulan — yang dihitung
+      agar konsisten di semua halaman:</p>
+      <ol class="guide-step">
+        <li>Penghasilan Rp8.000.000 dibagi 50/30/20: Rp4.000.000 + Rp2.400.000 + Rp1.600.000.</li>
+        <li>Setiap kelompok dipecah ke pos-pos yang jumlahnya sama persis dengan kelompoknya.</li>
+        <li>14 pengeluaran tercatat 1–21 November berjumlah Rp4.154.000 (kebutuhan Rp3.580.000 + keinginan Rp574.000).</li>
+        <li>Sisa kas Rp2.246.000 = Rp8.000.000 − Rp4.154.000 − Rp1.600.000, untuk 9 hari terakhir.</li>
+        <li>Tren 6 bulan memakai penghasilan tetap Rp8.000.000, jadi pengeluaran + tabungan tiap bulan selalu Rp8.000.000.</li>
+      </ol>
+      <p class="muted">Situs ini tidak mengutip angka statistik resmi apa pun. Kalau kamu melihat
+      angka di sini, itu contoh ilustrasi — bukan data BPS atau data pemerintah.</p>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <h2>Cara memakai situs ini</h2>
+    <ol class="guide-step">
+      <li><strong>Perencana:</strong> masukkan penghasilanmu dan geser pembagian 50/30/20 sampai terasa masuk akal.</li>
+      <li><strong>Pelacak:</strong> catat tiap pengeluaran pada hari yang sama; hapus atau reset kapan pun.</li>
+      <li><strong>Dashboard &amp; Grafik:</strong> cek posisi bulanan dan tren; sesuaikan rencana bulan depan.</li>
+      <li><strong>Panduan:</strong> mulai dari dana darurat — satu target, satu kebiasaan.</li>
+    </ol>
+    <p class="muted">Semua yang kamu ketik tersimpan hanya di browsermu (localStorage) dan tidak
+    dikirim ke mana pun. Situs ini file statis tanpa jaringan: tidak ada pelacak, iklan, atau akun.</p>
+    <p><a href="perencana.html">Mulai dari Perencana →</a></p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p><strong>RUMAH TANGGA</strong> — situs anggaran rumah tangga statis, bekerja tanpa internet.
+  Semua angka adalah <em>contoh</em> untuk ilustrasi.</p>
+  <p><a href="index.html">Kembali ke Dashboard</a></p>
+</footer>
+</body>
+</html>

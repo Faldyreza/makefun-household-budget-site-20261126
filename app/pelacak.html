@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pelacak Pengeluaran — RUMAH TANGGA</title>
+<meta name="description" content="Pelacak pengeluaran rumah tangga: tambah, hapus, dan saring pengeluaran; total dan sisa anggaran dihitung ulang otomatis.">
+<link rel="stylesheet" href="style.css">
+<script src="data.js" defer></script>
+<script src="site.js" defer></script>
+<script src="tracker.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">RUMAH<span>TANGGA</span></a>
+    <span class="tagline">Anggaran rumah tangga, akhirnya seimbang.</span>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">☰ Menu</button>
+  </div>
+  <nav class="main-nav" id="nav" aria-label="Navigasi utama">
+    <a href="index.html">Dashboard</a>
+    <a href="perencana.html">Perencana 50/30/20</a>
+    <a href="pelacak.html" class="active">Pelacak Pengeluaran</a>
+    <a href="grafik.html">Grafik &amp; Target</a>
+    <a href="panduan.html">Panduan</a>
+    <a href="metode.html">Metode</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Pelacak Pengeluaran — November 2026</h1>
+    <p>Setiap rupiah yang keluar dicatat di sini. Data awalnya adalah <strong>contoh</strong> 14 pengeluaran
+    keluarga Budi &amp; Sari (1–21 November). Tambah pengeluaranmu sendiri, hapus yang salah, saring
+    per kelompok — total dan sisa anggaran dihitung ulang otomatis dan tersimpan di browsermu.</p>
+    <p><span class="chip">Data tersimpan di perangkatmu (localStorage)</span>
+    <span class="chip">Tidak ada data yang dikirim ke mana pun</span></p>
+  </section>
+
+  <section class="grid grid-4" aria-label="Ringkasan pengeluaran">
+    <div class="card">
+      <div class="stat-label">Total tercatat</div>
+      <div class="stat-value" id="sum-total">Rp4.154.000</div>
+      <div class="stat-note" id="count-note">14 pengeluaran</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">Kebutuhan</div>
+      <div class="stat-value" id="sum-needs">Rp3.580.000</div>
+      <div class="stat-note" id="left-needs">Sisa dari Rp4.000.000: Rp420.000</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">Keinginan</div>
+      <div class="stat-value" id="sum-wants">Rp574.000</div>
+      <div class="stat-note" id="left-wants">Sisa dari Rp2.400.000: Rp1.826.000</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">Sisa anggaran belanja</div>
+      <div class="stat-value" id="sum-left">Rp2.246.000</div>
+      <div class="stat-note">Dari rencana belanja Rp6.400.000</div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <h2>Tambah pengeluaran</h2>
+    <form id="add-form">
+      <div class="form-row">
+        <div>
+          <label for="f-date">Tanggal</label>
+          <input type="date" id="f-date" value="2026-11-22" required>
+        </div>
+        <div>
+          <label for="f-label">Keterangan</label>
+          <input type="text" id="f-label" placeholder="cth: Belanja pasar" maxlength="60" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label for="f-cat">Kategori</label>
+          <select id="f-cat">
+            <option value="Dapur">Dapur</option>
+            <option value="Tagihan">Tagihan</option>
+            <option value="Transport">Transport</option>
+            <option value="Pendidikan">Pendidikan</option>
+            <option value="Kesehatan">Kesehatan</option>
+            <option value="Sewa">Sewa</option>
+            <option value="Makan di luar">Makan di luar</option>
+            <option value="Hiburan">Hiburan</option>
+          </select>
+        </div>
+        <div>
+          <label for="f-amount">Jumlah (Rp)</label>
+          <input type="number" id="f-amount" min="1000" step="1000" placeholder="cth: 150000" required>
+        </div>
+      </div>
+      <p style="margin-top:12px">
+        <button type="submit">+ Tambah pengeluaran</button>
+        <button type="button" class="secondary" id="reset-data">Reset ke contoh</button>
+      </p>
+      <p class="muted small" id="form-msg" role="status"></p>
+    </form>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <h2>Daftar pengeluaran</h2>
+    <div class="filter-row" role="group" aria-label="Saring daftar">
+      <span class="muted">Tampilkan:</span>
+      <button type="button" class="preset on" data-filter="all">Semua</button>
+      <button type="button" class="preset" data-filter="needs">Kebutuhan</button>
+      <button type="button" class="preset" data-filter="wants">Keinginan</button>
+      <select id="cat-filter" aria-label="Saring per kategori" style="max-width:200px">
+        <option value="">Semua kategori</option>
+        <option>Dapur</option><option>Hiburan</option><option>Kesehatan</option>
+        <option>Makan di luar</option><option>Pendidikan</option><option>Sewa</option>
+        <option>Tagihan</option><option>Transport</option>
+      </select>
+    </div>
+    <table id="exp-table">
+      <thead><tr><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th class="num">Jumlah</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="muted" id="empty-msg" style="display:none">Tidak ada pengeluaran yang cocok dengan saringan.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p><strong>RUMAH TANGGA</strong> — situs anggaran rumah tangga statis, bekerja tanpa internet.
+  Semua angka awal adalah <em>contoh</em> untuk ilustrasi.</p>
+  <p><a href="grafik.html">Lihat grafik pengeluaran →</a> ·
+  <a href="metode.html">Bagaimana angka contoh ini dibuat</a></p>
+</footer>
+</body>
+</html>
