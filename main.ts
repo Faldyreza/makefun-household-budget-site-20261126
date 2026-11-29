@@ -1,44 +1,37 @@
-// RUMAH TANGGA — program entri (Node 22, pustaka standar saja).
+// RUMAH TANGGA — program penyerahan (Node 22, standard library only).
+// Menyalin app/ dan screenshots/ dari repo ini ke /output lalu menulis
+// /output/dossier.json dengan buildDossier dari vendor/makefun-frontend.ts.
 //
-// Situsnya adalah file statis di app/ (HTML + CSS + JS vanilla, tanpa build step,
-// tanpa request jaringan) dan tangkapan layarnya di screenshots/. Program ini
-// menyerahkan keduanya ke /output dan menulis /output/dossier.json memakai
-// buildDossier dari vendor/makefun-frontend.ts (salinan kit, tidak diubah).
-// Di luar grader, MAKEFUN_OUTPUT_DIR menggantikan /output:
-//
+// /output dibersihkan dengan menghapus ISI-nya saja, bukan direktorinya:
+// grader menjalankan program ini di filesystem read-only kecuali /output,
+// jadi menghapus /output itu sendiri akan gagal. MAKEFUN_OUTPUT_DIR
+// menggantikan /output di luar container grader:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
-//
-// Dua kali jalan harus menulis byte yang sama: direktori output dibersihkan
-// dulu supaya tidak ada sisa jalan sebelumnya yang ikut tersalin.
 
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-frontend.ts';
 
-const repoRoot = fileURLToPath(new URL('.', import.meta.url));
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const here = fileURLToPath(new URL('.', import.meta.url));
+const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-// Bersihkan output lama agar hasil jalan ini hanya berisi apa yang diserahkan.
-rmSync(outDir, { recursive: true, force: true });
-mkdirSync(outDir, { recursive: true });
-
-const appDir = join(repoRoot, 'app');
-if (!existsSync(appDir)) throw new Error('app/ tidak ditemukan di ' + repoRoot);
-cpSync(appDir, join(outDir, 'app'), { recursive: true });
-
-const shotsDir = join(repoRoot, 'screenshots');
-mkdirSync(join(outDir, 'screenshots'), { recursive: true });
-if (existsSync(shotsDir)) {
-  cpSync(shotsDir, join(outDir, 'screenshots'), { recursive: true });
+mkdirSync(out, { recursive: true });
+for (const entry of readdirSync(out)) {
+  rmSync(join(out, entry), { recursive: true, force: true });
+}
+cpSync(join(here, 'app'), join(out, 'app'), { recursive: true });
+mkdirSync(join(out, 'screenshots'), { recursive: true });
+if (existsSync(join(here, 'screenshots'))) {
+  cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
 }
 
-// Batas mengikuti gate scorer: teks dossier maks 160 KiB, maks 4 screenshot
-// @ 256 KiB, app/ maks 993 entri dan 16 MiB.
-const dossier = buildDossier(outDir, {
-  text_max_bytes: 163840,
-  screenshots: { max: 4, max_bytes: 262144 },
-  app_max_files: 993,
-  app_max_bytes: 16777216,
-});
-writeFileSync(join(outDir, 'dossier.json'), dossier);
+writeFileSync(
+  join(out, 'dossier.json'),
+  buildDossier(out, {
+    text_max_bytes: 163840,
+    screenshots: { max: 4, max_bytes: 262144 },
+    app_max_files: 993,
+    app_max_bytes: 16777216,
+  }),
+);

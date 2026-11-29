@@ -1,141 +1,111 @@
-/* RUMAH TANGGA — grafik kanvas tanpa pustaka: donat, batang, dan garis.
-   Semua angka digambar dari data contoh di data.js, bukan diketik di sini. */
-(function () {
-  'use strict';
+// RUMAH TANGGA — gambar kanvas: donat, batang, dan garis tren.
+// Semua gambar digambar dari DATA, tanpa pustaka luar.
 
-  function setup(canvas, h) {
-    var dpr = window.devicePixelRatio || 1;
-    var w = canvas.clientWidth || 600;
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-    canvas.style.height = h + 'px';
-    var ctx = canvas.getContext('2d');
-    ctx.scale(dpr, dpr);
-    return { ctx: ctx, w: w, h: h };
-  }
-  function rpShort(n) {
-    if (n >= 1000000) return 'Rp' + (n / 1000000).toString().replace('.', ',') + ' jt';
-    return 'Rp' + Math.round(n / 1000) + ' rb';
-  }
+const PALETTE = ["#2e6b4f", "#c98a2b", "#3a6ea5", "#b4442c", "#7a9a5b", "#8a6fb0", "#4f8a8a", "#a5694f"];
 
-  /* Donat: segmen {value, color, label}. Teks tengah = label + nilai total. */
-  function drawDonut(canvas, segments, centerTop, centerBottom) {
-    var s = setup(canvas, 260);
-    var ctx = s.ctx;
-    var total = 0;
-    segments.forEach(function (g) { total += g.value; });
-    var cx = 130, cy = 130, r = 105, inner = 68;
-    var a0 = -Math.PI / 2;
-    segments.forEach(function (g) {
-      var a1 = a0 + (g.value / total) * Math.PI * 2;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.arc(cx, cy, r, a0, a1);
-      ctx.closePath();
-      ctx.fillStyle = g.color;
-      ctx.fill();
-      a0 = a1;
-    });
+function setupCanvas(canvas, w, h) {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  canvas.style.width = w + "px";
+  canvas.style.height = h + "px";
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return ctx;
+}
+
+// Donat belanja per kategori. Label tengah memakai fmtJt ("Rp4,15 jt").
+function drawDonut(canvas, entries) {
+  const total = entries.reduce((t, e) => t + e.value, 0);
+  const ctx = setupCanvas(canvas, 300, 300);
+  const cx = 150, cy = 150, r = 118, inner = 74;
+  let a = -Math.PI / 2;
+  entries.forEach((e, i) => {
+    const sweep = (e.value / total) * Math.PI * 2;
     ctx.beginPath();
-    ctx.arc(cx, cy, inner, 0, Math.PI * 2);
-    ctx.fillStyle = '#fffdf7';
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, a, a + sweep);
+    ctx.closePath();
+    ctx.fillStyle = PALETTE[i % PALETTE.length];
     ctx.fill();
-    ctx.fillStyle = '#22302a';
-    ctx.textAlign = 'center';
-    ctx.font = '700 13px sans-serif';
-    ctx.fillText(centerTop, cx, cy - 4);
-    ctx.font = '800 17px sans-serif';
-    ctx.fillText(centerBottom, cx, cy + 18);
-    /* Legenda di kanan donat. */
-    var x = 265, y = 62;
-    ctx.textAlign = 'left';
-    ctx.font = '13px sans-serif';
-    segments.forEach(function (g) {
-      ctx.fillStyle = g.color;
-      ctx.fillRect(x, y - 10, 12, 12);
-      ctx.fillStyle = '#22302a';
-      ctx.fillText(g.label + ' — ' + rpShort(g.value), x + 20, y);
-      y += 30;
-    });
+    a += sweep;
+  });
+  ctx.beginPath();
+  ctx.arc(cx, cy, inner, 0, Math.PI * 2);
+  ctx.fillStyle = "#fffdf6";
+  ctx.fill();
+  ctx.fillStyle = "#1f4d38";
+  ctx.font = "800 24px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(fmtJt(total), cx, cy - 2);
+  ctx.font = "13px sans-serif";
+  ctx.fillStyle = "#5d6b58";
+  ctx.fillText("terpakai 1–21 Nov", cx, cy + 20);
+  const legend = document.getElementById("donut-legend");
+  if (legend) {
+    legend.innerHTML = entries.map((e, i) =>
+      "<li><span><span class=\"dot\" style=\"background:" + PALETTE[i % PALETTE.length] + "\"></span>" +
+      e.label + "</span><b>" + fmt(e.value) + "</b></li>").join("");
   }
+}
 
-  /* Batang vertikal: items {label, value, color}. */
-  function drawBars(canvas, items) {
-    var s = setup(canvas, 280);
-    var ctx = s.ctx;
-    var max = 0;
-    items.forEach(function (it) { if (it.value > max) max = it.value; });
-    var padL = 8, padB = 46, padT = 26, plotW = s.w - padL * 2, plotH = s.h - padT - padB;
-    var bw = Math.min(64, (plotW / items.length) * 0.55);
-    var gap = plotW / items.length;
-    ctx.font = '12px sans-serif';
-    ctx.textAlign = 'center';
-    items.forEach(function (it, i) {
-      var x = padL + gap * i + gap / 2;
-      var bh = (it.value / max) * plotH;
-      ctx.fillStyle = it.color;
-      ctx.fillRect(x - bw / 2, padT + (plotH - bh), bw, bh);
-      ctx.fillStyle = '#22302a';
-      ctx.fillText(rpShort(it.value), x, padT + (plotH - bh) - 8);
-      ctx.fillStyle = '#5d6c61';
-      var words = it.label.split(' ');
-      if (words.length > 1 && it.label.length > 10) {
-        ctx.fillText(words.slice(0, -1).join(' '), x, s.h - 28);
-        ctx.fillText(words[words.length - 1], x, s.h - 12);
-      } else {
-        ctx.fillText(it.label, x, s.h - 20);
-      }
-    });
-  }
+// Batang belanja per kategori, diurutkan dari yang terbesar.
+function drawBars(canvas, entries) {
+  const sorted = entries.slice().sort((a, b) => b.value - a.value);
+  const ctx = setupCanvas(canvas, 640, 320);
+  const max = Math.max.apply(null, sorted.map((e) => e.value));
+  const left = 110, top = 14, gap = 8;
+  const bh = (320 - top - 24 - gap * (sorted.length - 1)) / sorted.length;
+  sorted.forEach((e, i) => {
+    const y = top + i * (bh + gap);
+    const w = (e.value / max) * (640 - left - 90);
+    ctx.fillStyle = "#22301f";
+    ctx.font = "13px sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(e.label, left - 8, y + bh / 2 + 4);
+    ctx.fillStyle = PALETTE[i % PALETTE.length];
+    ctx.fillRect(left, y, w, bh);
+    ctx.fillStyle = "#22301f";
+    ctx.textAlign = "left";
+    ctx.fillText(fmt(e.value), left + w + 6, y + bh / 2 + 4);
+  });
+}
 
-  /* Garis tren: months[], dua seri (pengeluaran & tabungan). */
-  function drawTrend(canvas, months, spending, saving) {
-    var s = setup(canvas, 280);
-    var ctx = s.ctx;
-    var all = spending.concat(saving);
-    var min = Math.min.apply(null, all);
-    var max = Math.max.apply(null, all);
-    min = Math.floor((min - 400000) / 500000) * 500000;
-    max = Math.ceil((max + 400000) / 500000) * 500000;
-    var padL = 64, padR = 14, padT = 20, padB = 30;
-    var plotW = s.w - padL - padR, plotH = s.h - padT - padB;
-    function X(i) { return padL + (plotW * i) / (months.length - 1); }
-    function Y(v) { return padT + plotH * (1 - (v - min) / (max - min)); }
-    /* Garis grid + label sumbu. */
-    ctx.font = '11px sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#5d6c61';
-    for (var g = min; g <= max; g += 1000000) {
-      ctx.strokeStyle = '#e9e4d3';
+// Garis tren 6 bulan: pengeluaran (hijau) dan tabungan (kuning).
+function drawTrend(canvas, months) {
+  const ctx = setupCanvas(canvas, 640, 300);
+  const left = 56, right = 16, top = 16, bottom = 280;
+  const max = 8000000;
+  const x = (i) => left + (i * (640 - left - right)) / (months.length - 1);
+  const y = (v) => bottom - (v / max) * (bottom - top);
+  ctx.strokeStyle = "#e3dcc8";
+  ctx.fillStyle = "#5d6b58";
+  ctx.font = "12px sans-serif";
+  [0, 2000000, 4000000, 6000000, 8000000].forEach((v) => {
+    ctx.beginPath();
+    ctx.moveTo(left, y(v));
+    ctx.lineTo(640 - right, y(v));
+    ctx.stroke();
+    ctx.textAlign = "right";
+    ctx.fillText(fmtJt(v), left - 6, y(v) + 4);
+  });
+  const line = (key, color) => {
+    ctx.beginPath();
+    months.forEach((m, i) => { i ? ctx.lineTo(x(i), y(m[key])) : ctx.moveTo(x(i), y(m[key])); });
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.lineWidth = 1;
+    months.forEach((m, i) => {
       ctx.beginPath();
-      ctx.moveTo(padL, Y(g));
-      ctx.lineTo(s.w - padR, Y(g));
-      ctx.stroke();
-      ctx.fillText(rpShort(g), padL - 8, Y(g) + 4);
-    }
-    function line(values, color) {
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      values.forEach(function (v, i) {
-        if (i === 0) ctx.moveTo(X(i), Y(v)); else ctx.lineTo(X(i), Y(v));
-      });
-      ctx.stroke();
+      ctx.arc(x(i), y(m[key]), 4, 0, Math.PI * 2);
       ctx.fillStyle = color;
-      values.forEach(function (v, i) {
-        ctx.beginPath();
-        ctx.arc(X(i), Y(v), 4.5, 0, Math.PI * 2);
-        ctx.fill();
-      });
-      ctx.lineWidth = 1;
-    }
-    line(spending, '#2e7d52');
-    line(saving, '#c79a2e');
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#5d6c61';
-    ctx.font = '12px sans-serif';
-    months.forEach(function (m, i) { ctx.fillText(m, X(i), s.h - 8); });
-  }
-
-  window.RTCharts = { drawDonut: drawDonut, drawBars: drawBars, drawTrend: drawTrend, rpShort: rpShort };
-})();
+      ctx.fill();
+    });
+  };
+  line("spent", "#2e6b4f");
+  line("saved", "#c98a2b");
+  ctx.fillStyle = "#22301f";
+  ctx.textAlign = "center";
+  months.forEach((m, i) => ctx.fillText(m.month, x(i), 296));
+}

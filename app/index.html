@@ -3,143 +3,89 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RUMAH TANGGA — Anggaran Rumah Tangga, Akhirnya Seimbang</title>
-<meta name="description" content="RUMAH TANGGA: dashboard anggaran keluarga Indonesia — penghasilan, pengeluaran tercatat, tabungan 50/30/20, dan target dana darurat. Semua angka contoh.">
+<title>RUMAH TANGGA — Dashboard Anggaran Keluarga</title>
 <link rel="stylesheet" href="style.css">
-<script src="data.js" defer></script>
-<script src="charts.js" defer></script>
-<script src="site.js" defer></script>
+<script src="data.js"></script>
+<script src="site.js"></script>
+<script src="charts.js"></script>
 </head>
 <body>
-<header class="site-header">
-  <div class="header-inner">
-    <a class="brand" href="index.html">RUMAH<span>TANGGA</span></a>
-    <span class="tagline">Anggaran rumah tangga, akhirnya seimbang.</span>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">☰ Menu</button>
+<header class="top">
+  <div class="brand">
+    <h1>RUMAH TANGGA</h1>
+    <p>Anggaran keluarga, seimbang. Contoh: Budi &amp; Sari, 4 orang, Jakarta.</p>
   </div>
-  <nav class="main-nav" id="nav" aria-label="Navigasi utama">
-    <a href="index.html" class="active">Dashboard</a>
-    <a href="perencana.html">Perencana 50/30/20</a>
-    <a href="pelacak.html">Pelacak Pengeluaran</a>
-    <a href="grafik.html">Grafik &amp; Target</a>
+  <nav>
+    <a href="index.html">Dashboard</a>
+    <a href="perencana.html">Perencana</a>
+    <a href="pelacak.html">Pelacak</a>
+    <a href="grafik.html">Grafik</a>
     <a href="panduan.html">Panduan</a>
     <a href="metode.html">Metode</a>
   </nav>
 </header>
+<main>
+  <h2>Dashboard — November 2026</h2>
+  <p class="lede">Posisi anggaran keluarga contoh per 21 November: penghasilan sudah masuk,
+  pengeluaran tercatat, tabungan sudah disisihkan.</p>
 
-<main class="wrap">
-  <section class="hero">
-    <h1>November 2026: uang masuk, uang keluar, semua tercatat.</h1>
-    <p>Ini dashboard contoh sebuah keluarga Indonesia yang mengatur uang dengan aturan 50/30/20:
-    50% kebutuhan, 30% keinginan, 20% tabungan. Semua angka di halaman ini dihitung dari data
-    contoh yang sama — tidak ada angka yang dikarang di tengah jalan.</p>
-    <p>
-      <span class="chip">Contoh: Keluarga Budi &amp; Sari — 4 orang (2 anak), Jakarta</span>
-      <span class="chip">Penghasilan Rp8.000.000/bulan</span>
-      <span class="chip">Posisi per 21 November 2026</span>
-    </p>
-  </section>
+  <div class="cards">
+    <div class="card"><div class="k">Penghasilan bulan ini</div><div class="v" id="dash-income">—</div><div class="s">Gajian, sudah diterima</div></div>
+    <div class="card"><div class="k">Terpakai 1–21 Nov</div><div class="v" id="dash-spent">—</div><div class="s">14 pengeluaran tercatat</div></div>
+    <div class="card"><div class="k">Tabungan disisihkan</div><div class="v" id="dash-saved">—</div><div class="s">20% dari penghasilan</div></div>
+    <div class="card"><div class="k">Sisa kas 22–30 Nov</div><div class="v" id="dash-cash">—</div><div class="s">Untuk 9 hari terakhir</div></div>
+  </div>
 
-  <section class="grid grid-4" aria-label="Ringkasan bulan ini">
-    <div class="card">
-      <div class="stat-label">Penghasilan</div>
-      <div class="stat-value" id="stat-income">Rp8.000.000</div>
-      <div class="stat-note">Gaji + usaha sampingan, November 2026</div>
-    </div>
-    <div class="card">
-      <div class="stat-label">Pengeluaran tercatat</div>
-      <div class="stat-value" id="stat-spent">Rp4.154.000</div>
-      <div class="stat-note">14 pengeluaran, 1–21 November</div>
-    </div>
-    <div class="card">
-      <div class="stat-label">Tabungan bulan ini</div>
-      <div class="stat-value" id="stat-saving">Rp1.600.000</div>
-      <div class="stat-note">20% — dipindah di awal bulan</div>
-    </div>
-    <div class="card">
-      <div class="stat-label">Sisa kas</div>
-      <div class="stat-value" id="stat-left">Rp2.246.000</div>
-      <div class="stat-note">Untuk 22–30 November (9 hari)</div>
-    </div>
-  </section>
-
-  <section class="grid grid-2" style="margin-top:16px">
-    <div class="card">
-      <h2>Ke mana perginya Rp8.000.000?</h2>
-      <canvas class="chart" id="donut" width="600" height="260" role="img"
-        aria-label="Diagram donat: pengeluaran Rp4.154.000, tabungan Rp1.600.000, sisa kas Rp2.246.000"></canvas>
-      <p class="muted small">Pengeluaran tercatat + tabungan + sisa kas = penghasilan.
-      Sisa kas adalah proyeksi belanja 9 hari terakhir bulan ini.</p>
-    </div>
-    <div class="card">
-      <h2>Bulan berjalan: 21 dari 30 hari</h2>
-      <div class="bar-track" role="img" aria-label="70 persen bulan sudah berjalan">
-        <div class="bar-fill" style="width:70%"></div>
-      </div>
-      <p class="muted">70% bulan sudah lewat, dan baru <strong id="spent-pct">52%</strong> penghasilan
-      yang sudah dibelanjakan — masih di jalur rencana.</p>
-      <h3 style="margin-top:16px">Kategori terbesar bulan ini</h3>
-      <table id="top-cats">
-        <thead><tr><th>Kategori</th><th class="num">Jumlah</th><th class="num">Bagian</th></tr></thead>
-        <tbody></tbody>
+  <div class="grid2">
+    <section class="panel">
+      <h3>Belanja per kategori</h3>
+      <canvas id="donut-chart" width="300" height="300"></canvas>
+      <ul class="legend" id="donut-legend"></ul>
+    </section>
+    <section class="panel">
+      <h3>Yang paling besar</h3>
+      <table>
+        <tr><th>Kategori</th><th class="num">Terpakai</th><th class="num">Dari anggaran</th></tr>
+        <tbody id="top-cats"></tbody>
       </table>
-      <p style="margin-top:12px"><a href="pelacak.html">Lihat semua pengeluaran →</a></p>
-    </div>
-  </section>
+      <h3>Perjalanan bulan ini</h3>
+      <p style="margin:4px 0">21 dari 30 hari (70%)</p>
+      <div class="bar-wrap"><div class="bar-fill" style="width:70%"></div></div>
+      <p style="margin:10px 0 0">Terpakai 65% dari batas belanja bulan ini
+      (Rp4.154.000 dari Rp6.400.000) — masih di jalur.</p>
+      <h3>Dana darurat</h3>
+      <p style="margin:4px 0"><b id="dash-emergency">—</b> dari target Rp24.000.000 (40%)</p>
+      <div class="bar-wrap"><div class="bar-fill amber" style="width:40%"></div></div>
+      <p style="margin:10px 0 0">Sisa Rp14.400.000 — lunas dalam 18 bulan bila menabung Rp800.000/bulan.</p>
+    </section>
+  </div>
 
-  <section class="grid grid-2" style="margin-top:16px">
-    <div class="card cat-needs">
-      <h2>Rencana 50/30/20 bulan ini</h2>
-      <p><strong>Kebutuhan Rp4.000.000</strong> · <strong>Keinginan Rp2.400.000</strong> ·
-      <strong>Tabungan Rp1.600.000</strong> — jumlahnya persis sama dengan penghasilan.</p>
-      <p class="muted">Tercatat sampai 21 November: kebutuhan Rp3.580.000 dari Rp4.000.000
-      (sisa Rp420.000), keinginan Rp574.000 dari Rp2.400.000 (sisa Rp1.826.000).</p>
-      <p><a href="perencana.html">Buka perencana interaktif →</a></p>
-    </div>
-    <div class="card cat-save">
-      <h2>Target: dana darurat Rp24.000.000</h2>
-      <div class="bar-track" role="img" aria-label="Dana darurat 40 persen tercapai">
-        <div class="bar-fill gold" style="width:40%"></div>
-      </div>
-      <p><strong>Rp9.600.000 dari Rp24.000.000 (40%)</strong> — target 3 bulan penghasilan.
-      Sisa Rp14.400.000, atau 18 bulan lagi dengan tabungan Rp800.000/bulan.</p>
-      <p><a href="grafik.html">Lihat grafik &amp; atur target →</a></p>
-    </div>
-  </section>
+  <div class="note">Aturan yang dipakai: 50% kebutuhan, 30% keinginan, 20% tabungan dari
+  penghasilan. Cara kerjanya ada di halaman <a href="metode.html">Metode</a>.</div>
 </main>
-
-<footer class="site-footer">
-  <p><strong>RUMAH TANGGA</strong> — situs anggaran rumah tangga statis, bekerja tanpa internet.
-  Semua angka adalah <em>contoh</em> untuk ilustrasi; ubah di Perencana sesuai penghasilanmu.</p>
-  <p><a href="metode.html">Bagaimana angka contoh ini dibuat</a> ·
-  <a href="panduan.html">Panduan mengatur uang</a></p>
+<footer>
+  Contoh keluarga Budi &amp; Sari, 4 orang, Jakarta, penghasilan Rp8.000.000/bulan.
+  Semua angka di situs ini contoh, kecuali aturan 50/30/20 dari buku
+  “All Your Worth” (Elizabeth Warren &amp; Amelia Warren Tyagi, 2005).
 </footer>
-
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-  var t = RT.totals();
-  document.getElementById('stat-income').textContent = RT.rp(t.income);
-  document.getElementById('stat-spent').textContent = RT.rp(t.spent);
-  document.getElementById('stat-saving').textContent = RT.rp(t.savings);
-  document.getElementById('stat-left').textContent = RT.rp(t.cashLeft);
-  document.getElementById('spent-pct').textContent = RT.pct(t.spent, t.income);
-  RTCharts.drawDonut(document.getElementById('donut'), [
-    { value: t.spent, color: '#2e7d52', label: 'Pengeluaran' },
-    { value: t.savings, color: '#c79a2e', label: 'Tabungan' },
-    { value: t.cashLeft, color: '#c96f3b', label: 'Sisa kas' }
-  ], 'Penghasilan', RT.rp(t.income));
-  var cats = RT.byCategory(RT.data.expenses);
-  var rows = Object.keys(cats).map(function (k) { return { k: k, v: cats[k] }; });
-  rows.sort(function (a, b) { return b.v - a.v; });
-  var tb = document.querySelector('#top-cats tbody');
-  rows.forEach(function (r) {
-    var tr = document.createElement('tr');
-    var td1 = document.createElement('td'); td1.textContent = r.k;
-    var td2 = document.createElement('td'); td2.className = 'num'; td2.textContent = RT.rp(r.v);
-    var td3 = document.createElement('td'); td3.className = 'num'; td3.textContent = RT.pct(r.v, t.spent);
-    tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3);
-    tb.appendChild(tr);
-  });
+document.addEventListener("DOMContentLoaded", () => {
+  const spent = sumExpenses(DATA.expenses);
+  const saved = sumItems(DATA.plan.savings.items);
+  document.getElementById("dash-income").textContent = fmt(DATA.household.income);
+  document.getElementById("dash-spent").textContent = fmt(spent);
+  document.getElementById("dash-saved").textContent = fmt(saved);
+  document.getElementById("dash-cash").textContent =
+    fmt(DATA.household.income - spent - saved);
+  document.getElementById("dash-emergency").textContent = fmt(DATA.emergency.saved);
+  const cats = byCategory(DATA.expenses);
+  const entries = Object.keys(cats).map((k) => ({ label: k, value: cats[k] }));
+  drawDonut(document.getElementById("donut-chart"), entries);
+  const budget = { "Sewa": 1500000, "Dapur": 1200000, "Transport": 500000, "Tagihan": 450000 };
+  const top = entries.slice().sort((a, b) => b.value - a.value).slice(0, 4);
+  document.getElementById("top-cats").innerHTML = top.map((e) =>
+    "<tr><td>" + e.label + "</td><td class=\"num\">" + fmt(e.value) + "</td><td class=\"num\">" +
+    fmt(budget[e.label] || e.value) + "</td></tr>").join("");
 });
 </script>
 </body>
